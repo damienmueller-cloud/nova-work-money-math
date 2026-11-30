@@ -942,4 +942,41 @@ export const computeMap: Record<string, ComputeFn> = {
     breakdown: [{ label: 'Weeks of work (5-day weeks)', value: v.daysOff / 5, format: 'number' }],
   }),
 
+  'market-stall-profit-per-day': (v) => {
+    const profit = v.sales - v.sales * (v.cogs / 100) - v.stallFee;
+    return {
+      primary: profit,
+      format: 'currency',
+      breakdown: [{ label: 'Profit per hour worked', value: v.hours > 0 ? profit / v.hours : 0, format: 'currency' }],
+    };
+  },
+
+  'gig-delivery-net-per-hour': (v) => {
+    const vehicle = v.km * v.costPerKm;
+    const net = safeDiv(v.gross - vehicle, v.hours);
+    if (net === null) return { primary: 0, format: 'currency', error: 'Enter hours above zero.' };
+    return {
+      primary: net,
+      format: 'currency',
+      breakdown: [{ label: 'Vehicle cost', value: vehicle, format: 'currency' }],
+    };
+  },
+
+  'retainer-churn-income-loss': (v) => ({
+    primary: v.fee * v.lost * v.months,
+    format: 'currency',
+    breakdown: [{ label: 'Lost income per month', value: v.fee * v.lost, format: 'currency' }],
+  }),
+
+  'startup-cost-payback-hours': (v) => {
+    const raw = safeDiv(v.startup, v.netHourly);
+    if (raw === null) return { primary: 0, format: 'number', error: 'Enter a net profit per hour above zero.' };
+    const hrs = Math.ceil(raw);
+    return {
+      primary: hrs,
+      format: 'number',
+      breakdown: [{ label: 'Weeks at your weekly hours', value: v.hoursPerWeek > 0 ? Math.ceil(hrs / v.hoursPerWeek) : 0, format: 'number' }],
+    };
+  },
+
 };
