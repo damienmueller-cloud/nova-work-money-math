@@ -979,4 +979,25 @@ export const computeMap: Record<string, ComputeFn> = {
     };
   },
 
+  'client-acquisition-payback': (v) => {
+    const raw = safeDiv(v.cost, v.monthly);
+    if (raw === null) return { primary: 0, format: 'number', error: 'Enter monthly profit above zero.' };
+    return { primary: Math.ceil(raw), format: 'number' };
+  },
+
+  'rate-for-target-margin': (v) => {
+    const rate = v.cost / (1 - v.margin / 100);
+    return { primary: rate, format: 'currency', breakdown: [{ label: 'Profit per hour', value: rate - v.cost, format: 'currency' }] };
+  },
+
+  'sales-needed-for-profit-goal': (v) => {
+    const raw = safeDiv(v.goal + v.fixed, v.perSale);
+    if (raw === null) return { primary: 0, format: 'number', error: 'Enter profit per sale above zero.' };
+    return { primary: Math.ceil(raw), format: 'number' };
+  },
+
+  'non-billable-time-cost': (v) => {
+    const un = Math.max(0, v.total - v.billable);
+    return { primary: un * v.rate, format: 'currency', breakdown: [{ label: 'Unbilled share of week (%)', value: v.total > 0 ? (un / v.total) * 100 : 0, format: 'number' }] };
+  },
 };
