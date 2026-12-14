@@ -1000,4 +1000,52 @@ export const computeMap: Record<string, ComputeFn> = {
     const un = Math.max(0, v.total - v.billable);
     return { primary: un * v.rate, format: 'currency', breakdown: [{ label: 'Unbilled share of week (%)', value: v.total > 0 ? (un / v.total) * 100 : 0, format: 'number' }] };
   },
+
+  'payment-plan-installment': (v) => {
+    const n = Math.max(1, Math.floor(v.installments));
+    const deposit = v.total * (v.depositPercent / 100);
+    return {
+      primary: (v.total - deposit) / n,
+      format: 'currency',
+      breakdown: [
+        { label: 'Deposit', value: deposit, format: 'currency' },
+        { label: 'Remaining balance', value: v.total - deposit, format: 'currency' },
+      ],
+    };
+  },
+
+  'owner-pay-monthly-transfer': (v) => {
+    const tax = v.annual * (v.taxPercent / 100);
+    const buffer = v.annual * (v.bufferPercent / 100);
+    return {
+      primary: (v.annual - tax - buffer) / 12,
+      format: 'currency',
+      breakdown: [
+        { label: 'Annual tax set-aside', value: tax, format: 'currency' },
+        { label: 'Annual buffer', value: buffer, format: 'currency' },
+      ],
+    };
+  },
+
+  'price-increase-max-client-loss': (v) => {
+    const r = v.raisePercent / 100;
+    const pct = (100 * r) / (1 + r);
+    return {
+      primary: pct,
+      format: 'percent',
+      breakdown: [{ label: 'Clients you could lose', value: (v.clients * pct) / 100, format: 'number' }],
+    };
+  },
+
+  'referral-discount-net-value': (v) => {
+    const first = v.firstJob * (1 - v.discountPercent / 100);
+    return {
+      primary: first + v.repeatJobs * v.firstJob,
+      format: 'currency',
+      breakdown: [
+        { label: 'Discount given', value: v.firstJob - first, format: 'currency' },
+        { label: 'First job after discount', value: first, format: 'currency' },
+      ],
+    };
+  },
 };
