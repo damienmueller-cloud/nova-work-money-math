@@ -1048,4 +1048,54 @@ export const computeMap: Record<string, ComputeFn> = {
       ],
     };
   },
+
+  'markup-to-selling-price': (v) => {
+    const price = v.cost * (1 + v.markupPercent / 100);
+    const margin = price > 0 ? ((price - v.cost) / price) * 100 : 0;
+    return {
+      primary: price,
+      format: 'currency',
+      breakdown: [
+        { label: 'Markup amount', value: price - v.cost, format: 'currency' },
+        { label: 'Equivalent margin (%)', value: margin, format: 'percent' },
+      ],
+    };
+  },
+
+  'retainer-unused-hours': (v) => {
+    const unused = Math.max(0, v.included - v.used);
+    const overage = Math.max(0, v.used - v.included);
+    const hourly = safeDiv(v.fee, v.included) ?? 0;
+    return {
+      primary: unused,
+      format: 'hours',
+      breakdown: [
+        { label: 'Value of unused hours', value: unused * hourly, format: 'currency' },
+        { label: 'Overage hours', value: overage, format: 'hours' },
+        { label: 'Retainer hourly equivalent', value: hourly, format: 'currency' },
+      ],
+    };
+  },
+
+  'commission-net-after-sale': (v) => {
+    const commission = v.sale * (v.commissionPercent / 100);
+    return {
+      primary: v.sale - commission,
+      format: 'currency',
+      breakdown: [{ label: 'Commission', value: commission, format: 'currency' }],
+    };
+  },
+
+  'billable-days-in-year': (v) => {
+    const gross = v.weeks * v.daysPerWeek;
+    const days = Math.max(0, gross - v.daysOff);
+    return {
+      primary: days,
+      format: 'days',
+      breakdown: [
+        { label: 'Working days before leave', value: gross, format: 'days' },
+        { label: 'Leave and holidays', value: v.daysOff, format: 'days' },
+      ],
+    };
+  },
 };
