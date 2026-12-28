@@ -1098,4 +1098,55 @@ export const computeMap: Record<string, ComputeFn> = {
       ],
     };
   },
+
+  'project-hours-from-budget': (v) => {
+    const hours = safeDiv(v.budget, v.hourly);
+    if (hours === null) return { primary: 0, format: 'hours', error: 'Enter a positive hourly rate.' };
+    return {
+      primary: hours,
+      format: 'hours',
+      breakdown: [
+        { label: 'Client budget', value: v.budget, format: 'currency' },
+        { label: 'Hourly rate', value: v.hourly, format: 'currency' },
+      ],
+    };
+  },
+
+  'deposit-balance-remaining': (v) => {
+    const deposit = v.fee * (v.depositPercent / 100);
+    const balance = Math.max(0, v.fee - deposit);
+    return {
+      primary: balance,
+      format: 'currency',
+      breakdown: [
+        { label: 'Deposit amount', value: deposit, format: 'currency' },
+        { label: 'Project fee', value: v.fee, format: 'currency' },
+      ],
+    };
+  },
+
+  'materials-with-waste': (v) => {
+    const buy = v.quantity * (1 + v.wastePercent / 100);
+    return {
+      primary: buy,
+      format: 'number',
+      breakdown: [
+        { label: 'Waste quantity', value: buy - v.quantity, format: 'number' },
+        { label: 'Materials cost', value: buy * v.unitCost, format: 'currency' },
+      ],
+    };
+  },
+
+  'partial-payment-balance': (v) => {
+    const balance = Math.max(0, v.invoice - v.paid);
+    const overpaid = Math.max(0, v.paid - v.invoice);
+    return {
+      primary: balance,
+      format: 'currency',
+      breakdown: [
+        { label: 'Amount already paid', value: v.paid, format: 'currency' },
+        { label: 'Overpayment', value: overpaid, format: 'currency' },
+      ],
+    };
+  },
 };
